@@ -1,0 +1,19 @@
+GRANDIOINVITE — COPIEA PROIECTULUI
+Data exportului: 12 august 2026
+
+Acest folder conține codul sursă și toate materialele folosite până acum:
+- site-ul GrandioInvite în română și engleză;
+- invitația demo Amour Rouge;
+- invitația demo Ivory Envelope;
+- imaginile, logo-urile și fonturile locale;
+- configurația necesară pentru proiect.
+
+Pentru a porni proiectul pe un alt calculator:
+1. Instalează Node.js versiunea 22.13 sau mai nouă.
+2. Deschide un terminal în acest folder.
+3. Rulează: npm install
+4. Rulează: npm run dev
+
+Fișierele generate automat și dependințele instalate nu sunt incluse, deoarece
+pot fi regenerate cu comenzile de mai sus. Versiunea publicată rămâne disponibilă la:
+https://grandioinvite-ro.tudose-mihaidaniel01.chatgpt.site
