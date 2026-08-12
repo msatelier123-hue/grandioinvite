@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { LogoMark } from "./Logo";
 
 type Locale = "ro" | "en";
 type PackageKey = "standard" | "premium" | "print";
@@ -117,10 +118,12 @@ const copy = {
       placeholder: "Culori, atmosferă, locație, data evenimentului sau orice idee care vă reprezintă...",
       consent: "Sunt de acord ca datele mele să fie folosite pentru a primi răspuns la această solicitare.",
       send: "Trimite solicitarea",
+      sending: "Se trimite...",
       required: "Câmp obligatoriu",
       successTitle: "Vă mulțumim!",
       successBody: "Solicitarea a fost înregistrată. Revenim curând pentru a construi împreună invitația voastră.",
       again: "Trimite o altă solicitare",
+      error: "Solicitarea nu a putut fi trimisă. Verificați conexiunea și încercați din nou, sau scrieți-ne direct pe WhatsApp.",
     },
     footerTitle: "O invitație care spune povestea voastră.",
     footerCta: "Alegeți pachetul și să începem",
@@ -238,10 +241,12 @@ const copy = {
       placeholder: "Colors, atmosphere, venue, event date or any idea that feels like you...",
       consent: "I agree that my information may be used to reply to this request.",
       send: "Send request",
+      sending: "Sending...",
       required: "Required field",
       successTitle: "Thank you!",
       successBody: "Your request has been recorded. We’ll be in touch soon to create your invitation together.",
       again: "Send another request",
+      error: "We couldn't send your request. Please check your connection and try again, or message us directly on WhatsApp.",
     },
     footerTitle: "An invitation that tells your story.",
     footerCta: "Choose your package and let’s begin",
@@ -267,6 +272,8 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<PackageKey>("premium");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [timeLeft, setTimeLeft] = useState([364, 18, 42, 19]);
   const t = copy[locale];
   const heroFacts = locale === "ro"
@@ -286,6 +293,10 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
 
     const storedLocale = window.localStorage.getItem("grandio-locale");
     if (window.location.pathname === "/" && (storedLocale === "ro" || storedLocale === "en")) {
+      // One-time sync from a browser-only source (localStorage) that can't
+      // be read during render; not derivable state, so this is exempt from
+      // the "no setState in effect" guideline.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLocale(storedLocale);
       window.history.replaceState({}, "", `/${storedLocale}${window.location.hash}`);
     } else {
@@ -319,6 +330,31 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
 
   const year = useMemo(() => new Date().getFullYear(), []);
 
+  useEffect(() => {
+    const elements = document.querySelectorAll<HTMLElement>(".reveal-on-scroll");
+    if (elements.length === 0) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      elements.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   const changeLocale = (nextLocale: Locale) => {
     setLocale(nextLocale);
     setMenuOpen(false);
@@ -332,10 +368,38 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
     window.setTimeout(() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" }), 40);
   };
 
-  const submitForm = (event: FormEvent<HTMLFormElement>) => {
+  const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (event.currentTarget.checkValidity()) {
+    const form = event.currentTarget;
+    if (!form.checkValidity() || submitting) return;
+
+    const data = new FormData(form);
+    setSubmitting(true);
+    setSubmitError(false);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locale,
+          packageKey: selectedPackage,
+          firstName: data.get("firstName"),
+          lastName: data.get("lastName"),
+          email: data.get("email"),
+          phone: data.get("phone"),
+          message: data.get("message"),
+          consent: data.get("consent") === "on",
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Request failed with ${response.status}`);
       setSubmitted(true);
+      form.reset();
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -344,7 +408,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
       <a href="#main" className="skip-link">{t.skip}</a>
       <header className="site-header">
         <a href="#top" className="brand" aria-label="GrandioInvite">
-          <span className="brand-mark">G</span>
+          <span className="brand-mark"><LogoMark size={22} /></span>
           <span className="brand-name">GrandioInvite</span>
         </a>
         <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
@@ -431,7 +495,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
         </div>
 
         <section className="models-section section" id="modele">
-          <div className="section-heading split-heading">
+          <div className="section-heading split-heading reveal-on-scroll">
             <div>
               <p className="eyebrow">{t.modelsKicker}</p>
               <h2 className="section-title">{t.modelsTitle}</h2>
@@ -440,7 +504,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
           </div>
           <div className="model-grid">
             {modelCards.map((model, index) => (
-              <article className="model-item" key={model.title}>
+              <article className="model-item reveal-on-scroll" key={model.title}>
                 <div className="model-phone">
                   <span className="model-phone-island" aria-hidden="true" />
                   <div className={`model-card ${model.className}`}>
@@ -479,13 +543,13 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
         </section>
 
         <section className="benefits-section section" id="beneficii">
-          <div className="section-heading">
+          <div className="section-heading reveal-on-scroll">
             <p className="eyebrow">{t.benefitsKicker}</p>
             <h2 className="section-title wide-title">{t.benefitsTitle}</h2>
           </div>
           <div className="benefit-grid">
             {t.benefits.map(([title, description], index) => (
-              <article className="benefit-item" key={title}>
+              <article className="benefit-item reveal-on-scroll" key={title}>
                 <span>0{index + 1}</span>
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -496,7 +560,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
 
         <section className="includes-wrap">
           <div className="includes-section section">
-            <div className="includes-heading">
+            <div className="includes-heading reveal-on-scroll">
               <p className="eyebrow">{t.includesKicker}</p>
               <h2>{t.includesTitle}</h2>
             </div>
@@ -507,7 +571,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
         </section>
 
         <section className="process-section section" id="proces">
-          <div className="section-heading split-heading">
+          <div className="section-heading split-heading reveal-on-scroll">
             <div>
               <p className="eyebrow">{t.processKicker}</p>
               <h2 className="section-title">{t.processTitle}</h2>
@@ -515,7 +579,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
           </div>
           <div className="process-grid">
             {t.steps.map(([number, title, description]) => (
-              <article key={number}>
+              <article className="reveal-on-scroll" key={number}>
                 <span>{number}</span>
                 <div><h3>{title}</h3><p>{description}</p></div>
               </article>
@@ -525,7 +589,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
 
         <section className="pricing-section" id="pachete">
           <div className="section pricing-inner">
-            <div className="pricing-heading">
+            <div className="pricing-heading reveal-on-scroll">
               <p className="eyebrow">{t.pricingKicker}</p>
               <h2>{t.pricingTitle}</h2>
               <p>{t.pricingBody}</p>
@@ -534,7 +598,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
               {(Object.keys(t.packages) as PackageKey[]).map((packageKey) => {
                 const item = t.packages[packageKey];
                 return (
-                  <article className={packageKey === "premium" ? "price-card featured" : "price-card"} key={packageKey}>
+                  <article className={packageKey === "premium" ? "price-card featured reveal-on-scroll" : "price-card reveal-on-scroll"} key={packageKey}>
                     {"badge" in item && <span className="package-badge">{item.badge}</span>}
                     <div className="price-title"><span>Grandio</span><h3>{item.name}</h3></div>
                     <p className="price-note">{item.note}</p>
@@ -552,13 +616,13 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
         </section>
 
         <section className="faq-section section" id="intrebari">
-          <div className="faq-heading">
+          <div className="faq-heading reveal-on-scroll">
             <p className="eyebrow">{t.faqKicker}</p>
             <h2 className="section-title">{t.faqTitle}</h2>
           </div>
           <div className="faq-list">
             {t.faqs.map(([question, answer], index) => (
-              <details key={question} open={index === 0}>
+              <details className="reveal-on-scroll" key={question} open={index === 0}>
                 <summary><span>0{index + 1}</span>{question}<i /></summary>
                 <p>{answer}</p>
               </details>
@@ -567,7 +631,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
         </section>
 
         <section className="contact-section section" id="contact">
-          <div className="contact-intro">
+          <div className="contact-intro reveal-on-scroll">
             <p className="eyebrow">{t.contactKicker}</p>
             <h2 className="section-title">{t.contactTitle}</h2>
             <p>{t.contactBody}</p>
@@ -578,7 +642,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
             </div>
           </div>
 
-          <div className="form-shell">
+          <div className="form-shell reveal-on-scroll">
             {submitted ? (
               <div className="form-success" role="status">
                 <span>✓</span>
@@ -615,10 +679,13 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
                   <textarea name="message" rows={3} placeholder={t.form.placeholder} />
                 </label>
                 <label className="consent field-full">
-                  <input type="checkbox" required />
+                  <input type="checkbox" name="consent" required />
                   <span>{t.form.consent}</span>
                 </label>
-                <button className="button button-dark submit-button" type="submit">{t.form.send}<Arrow /></button>
+                {submitError && <p className="form-error field-full" role="alert">{t.form.error}</p>}
+                <button className="button button-dark submit-button" type="submit" disabled={submitting} aria-busy={submitting}>
+                  {submitting ? t.form.sending : t.form.send}<Arrow />
+                </button>
               </form>
             )}
           </div>
@@ -627,7 +694,7 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
 
       <footer className="site-footer">
         <div className="footer-main section">
-          <a href="#top" className="brand footer-brand"><span className="brand-mark">G</span><span className="brand-name">GrandioInvite</span></a>
+          <a href="#top" className="brand footer-brand"><span className="brand-mark"><LogoMark size={22} /></span><span className="brand-name">GrandioInvite</span></a>
           <h2>{t.footerTitle}</h2>
           <a href="#pachete" className="button button-light footer-button">{t.footerCta}<Arrow /></a>
           <div className="footer-legal">

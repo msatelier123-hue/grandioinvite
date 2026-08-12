@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { IntroLoader } from "./IntroLoader";
+import { MusicToggle } from "./MusicToggle";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     keywords: ["invitații digitale", "invitații online", "invitații nuntă", "RSVP", "GrandioInvite"],
+    icons: {
+      icon: "/favicon.svg",
+      shortcut: "/favicon.svg",
+      apple: "/favicon.svg",
+    },
     alternates: {
       languages: {
         "ro-RO": "/ro",
@@ -41,14 +48,24 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Set by middleware.ts before rendering starts, so the very first
+  // server-rendered response already carries the correct language —
+  // no flash of the wrong lang attribute on the /en routes.
+  const requestHeaders = await headers();
+  const locale = requestHeaders.get("x-grandio-locale") === "en" ? "en" : "ro";
+
   return (
-    <html lang="ro">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <IntroLoader />
+        {children}
+        <MusicToggle />
+      </body>
     </html>
   );
 }
