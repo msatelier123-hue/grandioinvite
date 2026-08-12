@@ -1083,11 +1083,19 @@ button:hover .arrow-down {
 
 .model-ivory::before, .model-ivory::after { display: none; }
 
+/* Drawn in CSS rather than cropped from the invitation's envelope-front.png:
+   that photo is a wide, mostly-flat envelope face with transparent corners,
+   so at this card's narrow phone-screen ratio only its center sliver showed,
+   leaving plain empty margins left and right. A CSS fold reaches every edge
+   of the card at any size, with the crease meeting exactly at the wax seal. */
 .model-ivory-envelope {
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: url("/invitations/ivory-envelope/envelope-front.png") center / auto 100% no-repeat;
+  background:
+    linear-gradient(135deg, transparent 47%, rgba(120, 100, 58, 0.16) 49.3%, rgba(120, 100, 58, 0.16) 50.7%, transparent 53%),
+    linear-gradient(45deg, transparent 47%, rgba(120, 100, 58, 0.16) 49.3%, rgba(120, 100, 58, 0.16) 50.7%, transparent 53%),
+    linear-gradient(180deg, #f4eeda 0%, #eee5d3 55%, #e2d6b8 100%);
   pointer-events: none;
 }
 
