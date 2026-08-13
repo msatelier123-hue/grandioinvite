@@ -1103,54 +1103,25 @@ button:hover .arrow-down {
   pointer-events: none;
 }
 
-.model-ivory-lid {
-  position: absolute;
-  inset: 0 0 38%;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  padding-top: 19%;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  /* Same warm stops as .model-ivory-envelope below it, so the lid reads as
-     the same paper instead of a visibly different, cooler-toned material. */
-  background:
-    radial-gradient(circle at 50% 18%, rgba(255,255,255,.16), transparent 39%),
-    linear-gradient(146deg, #f4eeda 0%, #eee5d3 48%, #e6dac0 100%);
-  filter: drop-shadow(0 7px 5px rgba(72, 59, 42, .26));
-}
-
-.model-ivory-lid i {
-  font-family: "IE Script", "Snell Roundhand", cursive;
-  /* Fixed, not vw-based: the phone card's width is capped (min(100%, 252px))
-     regardless of viewport, so a viewport-relative size rendered near its
-     38px ceiling on any wide screen — clipping "Irina & Marius" against
-     the card's overflow:hidden edges. */
-  font-size: 19px;
-  font-style: normal;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.model-ivory-lid small {
-  margin-top: 8px;
-  font-family: Georgia, serif;
-  font-size: 7px;
-  letter-spacing: .08em;
-}
-
+/* Sits above the couple's name as a small letterhead stamp — sized and
+   placed so it never collides with the (variable-length) name text below
+   it, which a fixed mid-card position couldn't guarantee at 34% width. */
 .model-ivory-seal {
   position: absolute;
   z-index: 2;
-  top: 62%;
+  top: 15%;
   left: 50%;
-  width: 34%;
+  width: 15%;
   aspect-ratio: 1;
   background: url("/invitations/ivory-envelope/wax-seal.png") center / contain no-repeat;
-  filter: drop-shadow(0 8px 12px rgba(98, 69, 20, 0.24));
+  filter: drop-shadow(0 6px 9px rgba(98, 69, 20, 0.22));
   transform: translate(-50%, -50%);
 }
 
-.model-ivory .model-inner { opacity: 0; }
+/* Unlike Amour Rouge, Ivory has no baked-in photo of the couple's names, so
+   it reuses the same centered name treatment as the illustrated models
+   (Sienna/Nocturne/Lumière) instead of hiding .model-inner — the envelope
+   fold and seal stay as atmosphere behind it rather than the whole show. */
 
 .model-edition,
 .model-corner {

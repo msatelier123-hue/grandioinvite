@@ -510,10 +510,6 @@ export function GrandioInvite({ initialLocale }: { initialLocale: Locale }) {
                   <div className={`model-card ${model.className}`}>
                     {model.className === "model-ivory" && (
                       <div className="model-ivory-envelope" aria-hidden="true">
-                        <span className="model-ivory-lid">
-                          <i>Irina &amp; Marius</i>
-                          <small>30 AUGUST 2026</small>
-                        </span>
                         <span className="model-ivory-seal" />
                       </div>
                     )}
