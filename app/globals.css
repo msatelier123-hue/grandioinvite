@@ -1103,18 +1103,20 @@ button:hover .arrow-down {
   pointer-events: none;
 }
 
-/* Sits above the couple's name as a small letterhead stamp — sized and
-   placed so it never collides with the (variable-length) name text below
-   it, which a fixed mid-card position couldn't guarantee at 34% width. */
+/* The card's true vertical center falls inside the name text itself (the
+   name+date block runs roughly 32%–70% of the height), so a literal
+   center placement would sit on top of the letters. This settles the seal
+   in the middle of the remaining open space below the date, where it
+   reads as the piece "closing" the invitation rather than a stray stamp. */
 .model-ivory-seal {
   position: absolute;
   z-index: 2;
-  top: 15%;
+  top: 81%;
   left: 50%;
-  width: 15%;
+  width: 19%;
   aspect-ratio: 1;
   background: url("/invitations/ivory-envelope/wax-seal.png") center / contain no-repeat;
-  filter: drop-shadow(0 6px 9px rgba(98, 69, 20, 0.22));
+  filter: drop-shadow(0 6px 10px rgba(98, 69, 20, 0.24));
   transform: translate(-50%, -50%);
 }
 
