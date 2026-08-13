@@ -3,6 +3,7 @@
 import type { CSSProperties, FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { amourRougeInvitation, type AmourLocale } from "./config";
+import { LogoMark } from "../../Logo";
 import "./amour-rouge.css";
 
 // Keep the original Canva artwork visible through the complete “INFORMAȚII”
@@ -65,7 +66,7 @@ export function AmourRougeInvitation({ initialLocale }: { initialLocale: AmourLo
     <main className="ar-exact-page" style={theme}>
       <nav className="ar-exact-toolbar" aria-label={locale === "ro" ? "Navigarea invitației" : "Invitation navigation"}>
         <a href={`/${locale}#modele`}>← {t.back}</a>
-        <span>Amour Rouge · Demo</span>
+        <span className="ar-toolbar-brand"><LogoMark size={17} /> GrandioInvite · Amour Rouge</span>
         <button type="button" onClick={() => changeLocale(locale === "ro" ? "en" : "ro")}>
           {t.language}
         </button>

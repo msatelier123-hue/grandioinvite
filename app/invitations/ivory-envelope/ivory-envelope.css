@@ -360,12 +360,18 @@
   transition: opacity 560ms cubic-bezier(.22,.61,.36,1), visibility 0s;
 }
 
-/* Frame 4 — original RSVP paper on the left and the two locations on the right. */
+/* Frame 4 — original RSVP paper on the left and the two locations on the right.
+   Both columns are framed cards of matching visual weight (paper + heading),
+   and the whole grid is capped and centered so wide desktop viewports don't
+   stretch the right column into a mostly-empty void. */
 .ie-details-page {
   display: grid;
-  grid-template-columns: minmax(390px, 455px) minmax(520px, 1fr);
-  gap: clamp(76px, 12vw, 180px);
+  grid-template-columns: minmax(390px, 455px) minmax(430px, 520px);
+  justify-content: center;
+  gap: clamp(48px, 6vw, 100px);
+  max-width: 1360px;
   min-height: 100dvh;
+  margin-inline: auto;
   padding: 7vh 5.6vw 7vh;
   overflow: hidden;
   background: #eee4ce;
@@ -437,15 +443,48 @@
 .ie-reference-form small { color: #8b8b8b; font-size: 9px; }
 .ie-reference-success { margin: 12vh auto 0; font-family: "IE Display", Georgia, serif; font-size: 24px; line-height: 1.4; text-align: center; }
 
+.ie-locations-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 86.2dvh;
+  padding: 5.4vh 3vw 4vh;
+  background: #fff;
+}
+
+.ie-locations-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 3.4vh;
+  border-bottom: 1px solid rgba(84, 84, 84, .18);
+  color: #9c884f;
+}
+
+.ie-locations-heading h1 {
+  margin: 0;
+  color: #545454;
+  font-family: "IE Display", Georgia, serif;
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
 .ie-locations {
   position: relative;
   z-index: 2;
-  display: grid;
-  align-content: center;
-  gap: 28px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6vh;
   max-width: 540px;
+  margin: 0 auto;
   text-align: center;
-  transform: translateY(-20px);
 }
 
 .ie-locations article { display: grid; justify-items: center; }
@@ -553,7 +592,9 @@
   .ie-rsvp-copy h1 { font-size: 24px; white-space: normal; }
   .ie-rsvp-copy h2 { font-size: clamp(22px, 7vw, 32px); }
   .ie-reference-form { margin-top: 70px; }
-  .ie-locations { width: min(100%, 540px); margin: 0 auto; gap: 38px; transform: none; }
+  .ie-locations-card { width: min(100%, 470px); height: auto; margin: 0 auto; padding: 40px 26px 44px; }
+  .ie-locations-heading { padding-bottom: 24px; }
+  .ie-locations { width: 100%; gap: 38px; }
   .ie-locations h2 { font-size: 20px; }
   .ie-locations h3 { font-size: 19px; }
   .ie-location-buttons { gap: 8px; width: 100%; }

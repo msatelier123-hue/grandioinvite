@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
+import { LogoMark } from "../../Logo";
 import "./ivory-envelope.css";
 
 type Locale = "ro" | "en";
@@ -24,7 +25,8 @@ const copy = {
     children: "Vei veni cu copilul/copiii?",
     message: "Vrei să ne transmiți ceva?",
     send: "Trimite confirmare",
-    success: "Mulțumim! Confirmarea a fost înregistrată.",
+    success: "Mulțumim! Confirmarea a fost înregistrată în această demonstrație.",
+    detailsHeading: "Detaliile evenimentului",
     church: "Cununia religioasă și botezul vor avea loc la Biserica Sf. Mare Mucenic Mercurie, Str. Constantin Brâncuși nr. 11",
     churchTime: "Începând cu ora 13:00",
     party: "Petrecerea va avea loc la Empire Events, Str. Popa Lazăr nr. 5–25, București",
@@ -48,7 +50,8 @@ const copy = {
     children: "Will your child/children attend?",
     message: "Would you like to tell us something?",
     send: "Send RSVP",
-    success: "Thank you! Your RSVP has been recorded.",
+    success: "Thank you! Your RSVP has been recorded in this demonstration.",
+    detailsHeading: "Event details",
     church: "The religious ceremony and christening will take place at St. Mercurius Church, 11 Constantin Brâncuși Street",
     churchTime: "Starting at 1:00 PM",
     party: "The reception will take place at Empire Events, 5–25 Popa Lazăr Street, Bucharest",
@@ -179,28 +182,33 @@ export function IvoryEnvelopeInvitation({ initialLocale }: { initialLocale: Loca
                 <input name="children" aria-label={t.children} placeholder={t.children} />
                 <textarea name="message" aria-label={t.message} placeholder={t.message} rows={1} />
                 <button type="submit">{t.send}</button>
-                <small>Acest site este protejat de reCAPTCHA.</small>
               </form>
             )}
           </div>
 
-          <div className="ie-locations">
-            <article>
-              <h2>{t.church}</h2>
-              <h3>{t.churchTime}</h3>
-              <div className="ie-location-buttons">
-                <a href={locations.church.waze} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.waze}</a>
-                <a href={locations.church.maps} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.maps}</a>
-              </div>
-            </article>
-            <article>
-              <h2>{t.party}</h2>
-              <h3>{t.partyTime}</h3>
-              <div className="ie-location-buttons">
-                <a href={locations.party.waze} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.waze}</a>
-                <a href={locations.party.maps} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.maps}</a>
-              </div>
-            </article>
+          <div className="ie-locations-card">
+            <div className="ie-locations-heading">
+              <LogoMark size={24} tone="#9c884f" />
+              <h1>{t.detailsHeading}</h1>
+            </div>
+            <div className="ie-locations">
+              <article>
+                <h2>{t.church}</h2>
+                <h3>{t.churchTime}</h3>
+                <div className="ie-location-buttons">
+                  <a href={locations.church.waze} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.waze}</a>
+                  <a href={locations.church.maps} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.maps}</a>
+                </div>
+              </article>
+              <article>
+                <h2>{t.party}</h2>
+                <h3>{t.partyTime}</h3>
+                <div className="ie-location-buttons">
+                  <a href={locations.party.waze} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.waze}</a>
+                  <a href={locations.party.maps} target="_blank" rel="noreferrer"><span className="ie-pin" />{t.maps}</a>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
     </main>

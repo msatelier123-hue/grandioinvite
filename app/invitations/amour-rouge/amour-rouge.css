@@ -71,6 +71,7 @@
 }
 
 .ar-exact-toolbar > span { opacity: 0.72; }
+.ar-toolbar-brand { display: inline-flex; align-items: center; gap: 8px; }
 .ar-exact-toolbar > button { justify-self: end; }
 .ar-exact-toolbar a,
 .ar-exact-toolbar button {
