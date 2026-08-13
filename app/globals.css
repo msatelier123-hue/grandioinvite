@@ -1012,12 +1012,16 @@ button:hover .arrow-down {
   transform: rotate(-3deg);
 }
 
+/* The three accent dots below need an explicit radius — "ellipse at X% Y%"
+   without a size keyword defaults to farthest-corner sizing, which on this
+   tall narrow card stretched them into large blurry grey smudges instead
+   of small soft dots. */
 .model-lumiere {
   color: #364033;
   background:
-    radial-gradient(ellipse at 8% 12%, rgba(80, 103, 75, 0.25) 0 5%, transparent 6%),
-    radial-gradient(ellipse at 92% 20%, rgba(80, 103, 75, 0.22) 0 6%, transparent 7%),
-    radial-gradient(ellipse at 15% 80%, rgba(80, 103, 75, 0.2) 0 8%, transparent 9%),
+    radial-gradient(circle 15px at 8% 12%, rgba(80, 103, 75, 0.4), transparent 75%),
+    radial-gradient(circle 17px at 92% 20%, rgba(80, 103, 75, 0.35), transparent 75%),
+    radial-gradient(circle 19px at 15% 80%, rgba(80, 103, 75, 0.32), transparent 75%),
     linear-gradient(135deg, #d8ddcf, #f0ede2 55%, #cbd3c4);
 }
 
@@ -1107,17 +1111,24 @@ button:hover .arrow-down {
   justify-items: center;
   padding-top: 19%;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
+  /* Same warm stops as .model-ivory-envelope below it, so the lid reads as
+     the same paper instead of a visibly different, cooler-toned material. */
   background:
-    radial-gradient(circle at 50% 18%, rgba(255,255,255,.1), transparent 39%),
-    linear-gradient(146deg, #e4dccd 0%, #e1d8c7 48%, #eae3d7 100%);
+    radial-gradient(circle at 50% 18%, rgba(255,255,255,.16), transparent 39%),
+    linear-gradient(146deg, #f4eeda 0%, #eee5d3 48%, #e6dac0 100%);
   filter: drop-shadow(0 7px 5px rgba(72, 59, 42, .26));
 }
 
 .model-ivory-lid i {
   font-family: "IE Script", "Snell Roundhand", cursive;
-  font-size: clamp(25px, 2.5vw, 38px);
+  /* Fixed, not vw-based: the phone card's width is capped (min(100%, 252px))
+     regardless of viewport, so a viewport-relative size rendered near its
+     38px ceiling on any wide screen — clipping "Irina & Marius" against
+     the card's overflow:hidden edges. */
+  font-size: 19px;
   font-style: normal;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .model-ivory-lid small {
