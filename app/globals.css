@@ -1087,6 +1087,10 @@ button:hover .arrow-down {
 
 .model-ivory::before, .model-ivory::after { display: none; }
 
+/* Only the bottom-corner "Nuntă & Botez" label carries the event-type
+   copy here — the eyebrow line above the name is redundant with it. */
+.model-ivory .model-inner > span { display: none; }
+
 /* Drawn in CSS rather than cropped from the invitation's envelope-front.png:
    that photo is a wide, mostly-flat envelope face with transparent corners,
    so at this card's narrow phone-screen ratio only its center sliver showed,
